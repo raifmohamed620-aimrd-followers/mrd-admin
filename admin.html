@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم M.R.D</title>
+<style>
+:root{--gold:#D4A73C;--gold2:#F0D68A;--bg:#0B0D12;--card:#141821;--card2:#1B2130;--line:#262D3B;--ink:#F3F1EA;--muted:#9AA4B8;--ok:#22c55e;--err:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#1a1408 0%,#0B0D12 55%);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:90px}
+a{color:var(--gold)}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+header.top{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 0}
+header.top b{font-size:18px;color:var(--gold2)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px}
+.btn{background:linear-gradient(135deg,var(--gold),#b8862b);color:#141005;font-weight:800}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input[type=text],input[type=password],input[type=number]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px;font-size:15px}
+input:focus{outline:2px solid rgba(212,167,60,.45)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.plat{margin:14px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.plat>h3{margin:0;padding:13px 14px;background:linear-gradient(180deg,#1d2331,#161b26);font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plat>h3 span{font-size:12px;color:var(--muted);font-weight:400}
+.svc{padding:12px 14px;border-top:1px solid var(--line)}
+.svc .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.svc .head b{font-size:15px}
+.svc .price{color:var(--gold2);font-weight:800;font-size:15px;white-space:nowrap}
+.svc .body{display:none;margin-top:8px}
+.svc.open .body{display:block}
+.mini{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.del{background:#2a1417;color:#ff9b9b;border:1px solid #4a1f24}
+.off{opacity:.55}
+.savebar{position:fixed;bottom:0;left:0;right:0;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px;display:flex;gap:10px;justify-content:center;z-index:20}
+.savebar .btn{min-width:170px}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#16351f;color:#c7f9d6;border:1px solid #245c33;padding:11px 16px;border-radius:12px;font-size:14px;display:none;z-index:30;max-width:90%}
+.toast.err{background:#351618;color:#ffc9c9;border-color:#5c2429}
+.toast.show{display:block}
+.hide{display:none!important}
+.login{max-width:380px;margin:8vh auto;text-align:center}
+.login .logo{font-size:34px;font-weight:900;color:var(--gold2);letter-spacing:2px}
+.login .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#233; color:#9fe6b4;border:1px solid #2c5340}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="loginView" class="login hide">
+    <div class="logo">M.R.D</div>
+    <div class="sub">لوحة تحكم الأسعار — خاصة بصاحب الموقع</div>
+    <div class="card" style="text-align:right">
+      <label for="phone">رقم الواتساب</label>
+      <input id="phone" type="text" inputmode="numeric" dir="ltr" placeholder="01XXXXXXXXX" autocomplete="username">
+      <label for="pass">كلمة السر</label>
+      <input id="pass" type="password" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="btn" id="loginBtn" style="width:100%">دخول</button></div>
+      <p class="note" style="margin-top:10px">الدخول لصاحب الموقع فقط.</p>
+    </div>
+  </section>
+
+  <section id="panelView" class="hide">
+    <header class="top">
+      <b>أسعار M.R.D</b>
+      <button class="btn ghost small" id="logoutBtn">خروج</button>
+    </header>
+    <p class="note" id="meta">—</p>
+    <div id="platforms"></div>
+    <div class="actions" style="margin:16px 0">
+      <button class="btn ghost" id="addPlat">+ منصة جديدة</button>
+      <button class="btn ghost" id="reloadBtn">تحديث من الموقع</button>
+    </div>
+    <p class="note">أي تعديل بتحفظه بيظهر على الموقع خلال دقيقة تقريبًا، والشكل زي ما هو.</p>
+  </section>
+</div>
+
+<div class="savebar hide" id="savebar">
+  <button class="btn" id="saveBtn">حفظ ونشر على الموقع</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var data=null, dirty=false;
+  var $=function(id){return document.getElementById(id)};
+  function toast(msg,isErr){
+    var t=$('toast'); t.textContent=msg; t.className='toast show'+(isErr?' err':'');
+    clearTimeout(t._h); t._h=setTimeout(function(){t.className='toast';},4200);
+  }
+  function api(path,opts){
+    opts=opts||{};
+    opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+    return fetch(path,opts).then(function(r){return r.json().then(function(j){j._status=r.status;return j;}).catch(function(){return {ok:false,_status:r.status,error:'رد غير مفهوم'};});});
+  }
+  function showPanel(){
+    $('loginView').classList.add('hide'); $('panelView').classList.remove('hide'); $('savebar').classList.remove('hide');
+  }
+  function showLogin(){
+    $('panelView').classList.add('hide'); $('savebar').classList.add('hide'); $('loginView').classList.remove('hide');
+  }
+  function fmtDate(iso){
+    if(!iso) return '';
+    try{ var d=new Date(iso); return d.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}); }catch(e){ return iso; }
+  }
+  function render(){
+    var host=$('platforms'); host.innerHTML='';
+    var pn=Object.keys(data.platforms||{});
+    $('meta').textContent='آخر تحديث: '+(fmtDate(data.updated)||'—')+' · '+pn.length+' منصة · '+pn.reduce(function(a,k){return a+data.platforms[k].length;},0)+' خدمة';
+    pn.forEach(function(name,pi){
+      var list=data.platforms[name];
+      var sec=document.createElement('section'); sec.className='plat';
+      var h=document.createElement('h3');
+      h.innerHTML='<span style="display:flex;gap:8px;align-items:center"><b style="color:var(--gold2);font-size:16px"></b></span>';
+      h.querySelector('b').textContent=name;
+      var cnt=document.createElement('span'); cnt.textContent=list.length+' خدمة'; h.appendChild(cnt);
+      sec.appendChild(h);
+      list.forEach(function(s,si){
+        var d=document.createElement('div'); d.className='svc'+(s.na?' off':'');
+        var head=document.createElement('div'); head.className='head';
+        var left=document.createElement('div');
+        var b=document.createElement('b'); b.textContent=s.n||'(بدون اسم)';
+        var mini=document.createElement('div'); mini.className='mini';
+        mini.textContent=(s.p===null||s.p===undefined?'سعر بالتفاصيل':s.p+' جنيه')+(s.u?' / '+s.u:' لكل 1000')+(s.t?' · '+s.t:'');
+        left.appendChild(b); left.appendChild(mini);
+        var price=document.createElement('div'); price.className='price'; price.textContent=(s.p===null||s.p===undefined?'—':s.p+' ج');
+        head.appendChild(left); head.appendChild(price);
+        head.onclick=function(){ d.classList.toggle('open'); };
+        d.appendChild(head);
+
+        var body=document.createElement('div'); body.className='body';
+        function field(label,val,type,key,step){
+          var w=document.createElement('div');
+          var l=document.createElement('label'); l.textContent=label;
+          var inp=document.createElement('input'); inp.type=type||'text'; inp.value=(val===null||val===undefined)?'':val;
+          if(type==='number'){inp.step=step||'1';inp.inputMode='numeric';}
+          inp.oninput=function(){
+            if(type==='number'){ s[key]= inp.value===''?null:Number(inp.value); }
+            else { s[key]= inp.value; }
+            dirty=true;
+            price.textContent=(s.p===null||s.p===undefined?'—':s.p+' ج');
+            mini.textContent=(s.p===null||s.p===undefined?'سعر بالتفاصيل':s.p+' جنيه')+(s.u?' / '+s.u:' لكل 1000')+(s.t?' · '+s.t:'');
+            b.textContent=s.n||'(بدون اسم)';
+          };
+          w.appendChild(l); w.appendChild(inp); return w;
+        }
+        var r1=document.createElement('div'); r1.className='row';
+        r1.appendChild(field('اسم الخدمة',s.n,'text','n'));
+        r1.appendChild(field('السعر لكل 1000 (جنيه)',s.p,'number','p','1'));
+        body.appendChild(r1);
+        var r2=document.createElement('div'); r2.className='row';
+        r2.appendChild(field('أقل كمية',s.min,'number','min','1'));
+        r2.appendChild(field('أكبر كمية',s.max,'number','max','1'));
+        body.appendChild(r2);
+        var r3=document.createElement('div'); r3.className='row';
+        r3.appendChild(field('مدة التنفيذ',s.t,'text','t'));
+        r3.appendChild(field('كلمة مميزة (اختياري)',s.tag,'text','tag'));
+        body.appendChild(r3);
+        var acts=document.createElement('div'); acts.className='actions';
+        var off=document.createElement('button'); off.className='btn ghost small';
+        off.textContent=s.na?'تشغيل الخدمة':'إيقاف الخدمة';
+        off.onclick=function(ev){ ev.stopPropagation(); s.na=!s.na; dirty=true; d.classList.toggle('off',!!s.na); off.textContent=s.na?'تشغيل الخدمة':'إيقاف الخدمة'; };
+        var del=document.createElement('button'); del.className='btn small del'; del.textContent='حذف';
+        del.onclick=function(ev){ ev.stopPropagation(); if(!confirm('تحذف "'+(s.n||'')+'" نهائي؟')) return; list.splice(si,1); dirty=true; render(); };
+        acts.appendChild(off); acts.appendChild(del);
+        body.appendChild(acts);
+        d.appendChild(body);
+        sec.appendChild(d);
+      });
+      var add=document.createElement('div'); add.className='svc';
+      var ab=document.createElement('button'); ab.className='btn ghost small'; ab.textContent='+ خدمة في '+name;
+      ab.onclick=function(){ list.push({n:'خدمة جديدة',p:25,min:500,max:100000,t:'من ساعة إلى 24 ساعة'}); dirty=true; render(); };
+      add.appendChild(ab); sec.appendChild(add);
+      var pdel=document.createElement('div'); pdel.className='svc'; pdel.style.textAlign='left';
+      var pb=document.createElement('button'); pb.className='btn small del'; pb.textContent='حذف المنصة';
+      pb.onclick=function(){ if(!confirm('تحذف منصة "'+name+'" بكل خدماتها؟')) return; delete data.platforms[name]; dirty=true; render(); };
+      pdel.appendChild(pb); sec.appendChild(pdel);
+      host.appendChild(sec);
+    });
+  }
+  function load(){
+    return api('/api/prices').then(function(j){
+      if(j._status===401){ showLogin(); return; }
+      if(!j.ok){ toast(j.error||'مش قادر أقرا الأسعار',true); showPanel(); return; }
+      data=j.prices||{platforms:{}};
+      if(!data.platforms) data.platforms={};
+      dirty=false; showPanel(); render();
+    });
+  }
+  $('loginBtn').onclick=function(){
+    var phone=$('phone').value.trim(), pass=$('pass').value;
+    if(!phone||!pass){ toast('اكتب الرقم وكلمة السر',true); return; }
+    $('loginBtn').disabled=true;
+    api('/api/login',{method:'POST',body:JSON.stringify({phone:phone,password:pass})}).then(function(j){
+      $('loginBtn').disabled=false;
+      if(!j.ok){ toast(j.error||'دخول فشل',true); return; }
+      $('pass').value=''; load();
+    }).catch(function(){ $('loginBtn').disabled=false; toast('مشكلة اتصال',true); });
+  };
+  $('logoutBtn').onclick=function(){ api('/api/logout',{method:'POST'}).then(function(){ showLogin(); }); };
+  $('saveBtn').onclick=function(){
+    if(!data){ return; }
+    var btn=$('saveBtn'); btn.disabled=true; btn.textContent='جاري الحفظ...';
+    api('/api/prices',{method:'POST',body:JSON.stringify({prices:data})}).then(function(j){
+      btn.disabled=false; btn.textContent='حفظ ونشر على الموقع';
+      if(!j.ok){ toast(j.error||'الحفظ فشل',true); return; }
+      dirty=false; data.updated=new Date().toISOString(); render();
+      toast('اتحفظ ✅ هيظهر على الموقع خلال دقيقة');
+    }).catch(function(){ btn.disabled=false; btn.textContent='حفظ ونشر على الموقع'; toast('مشكلة اتصال',true); });
+  };
+  $('addPlat').onclick=function(){
+    var name=prompt('اسم المنصة الجديدة (مثال: سناب شات)');
+    if(!name) return;
+    name=name.trim(); if(!name) return;
+    if(data.platforms[name]){ toast('المنصة موجودة',true); return; }
+    data.platforms[name]=[{n:'خدمة جديدة',p:25,min:500,max:100000,t:'من ساعة إلى 24 ساعة'}];
+    dirty=true; render();
+  };
+  $('reloadBtn').onclick=function(){ if(dirty && !confirm('فيه تعديلات مش متحفظة، تحمل النسخة المحفوظة؟')) return; load(); };
+  window.addEventListener('beforeunload',function(e){ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+  api('/api/session').then(function(j){ if(j&&j.signedIn){ load(); } else { showLogin(); } }).catch(function(){ showLogin(); });
+})();
+</script>
+</body>
+</html>
